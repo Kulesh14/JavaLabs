@@ -1,0 +1,182 @@
+import java.awt.event.*;
+import java.awt.*;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collectors;
+import javax.swing.*;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.TreeModel;
+
+public class DialogFrame extends JFrame implements ActionListener{
+    protected JButton reader;
+    protected JButton exec;
+    protected JButton exec2;
+    protected JButton addStud;
+    protected JTextArea outputRead, outputExec, outputExec2;
+    protected AbstractList<Result> list;
+    private AbstractSet<String> ans;
+    private Strategy strategy;
+
+    DialogFrame(String line){
+        super(line);
+        strategy = new UtilStrategy();
+        list = new ArrayList<>();
+        ans = new TreeSet<>();
+        setLayout(new GridLayout(5, 2, 10, 10));
+        reader = new JButton("Read File");
+        reader.addActionListener(this);
+        exec = new JButton("Process data");
+        exec.addActionListener(this);
+        exec2 = new JButton("Process data through Stream API");
+        exec2.addActionListener(this);
+        addStud = new JButton("Add student");
+        addStud.addActionListener(this);
+        add(new JLabel("Data in file:"));
+        outputRead = new JTextArea("");
+        outputExec = new JTextArea("");
+        outputExec2 = new JTextArea("");
+        outputRead.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 15));
+        outputRead.setLineWrap(false);
+        outputRead.setEditable(false);
+        add(outputRead);
+        outputExec.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 15));
+        outputExec.setLineWrap(false);
+        outputExec.setEditable(false);
+        outputExec2.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 15));
+        outputExec2.setLineWrap(false);
+        outputExec2.setEditable(false);
+        add(new JLabel("Data after processing:"));
+        add(outputExec);
+        add(reader);
+        add(exec);
+        add(exec2);
+        add(outputExec2);
+        add(addStud);
+        ((JComponent)getContentPane()).setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+    }
+
+    void readData(String fileName) throws NumberFormatException, IOException {
+        XMLReader.readXML(fileName, list);
+        //DOMReader.readDOM(fileName, list);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        try {
+            if (e.getSource() == exec) {
+                setStrategy(new UtilStrategy());
+                processData();
+                StringBuffer sb = new StringBuffer();
+                for (String item : ans)
+                    sb.append(item + String.format("%n"));
+                outputExec.setText(sb.toString());
+            } else if(e.getSource() == exec2){
+                setStrategy(new StreamStrategy());
+                processData();
+                StringBuffer sb = new StringBuffer();
+                for (String item : ans)
+                    sb.append(item + String.format("%n"));
+                outputExec2.setText(sb.toString());
+            } else if (e.getSource() == reader) {
+                list.clear();
+                ans.clear();
+                outputRead.setText("");
+                outputExec.setText("");
+                outputExec2.setText("");
+                JFileChooser fileOpener = new JFileChooser("..\\");
+                int res = fileOpener.showOpenDialog(this);
+                if (res == JFileChooser.APPROVE_OPTION) {
+                    readData(fileOpener.getSelectedFile().getAbsolutePath());
+                    StringBuffer sb = new StringBuffer();
+                    for (Result item : list)
+                        sb.append(item.toString());
+                    outputRead.setText(sb.toString());
+                } else {
+                    throw new ClassNotFoundException("Не выбран файл для чтения!");
+                }
+            } else if(e.getSource() == addStud){
+                addStudFrame frame2 = new addStudFrame("Adding student");
+                frame2.setSize(1000, 800);
+                frame2.setVisible(true);
+            }
+        }
+        catch (InputMismatchException | IOException ex) {
+            JOptionPane.showMessageDialog(null, "Данные некорректны!", "Внимание", JOptionPane.WARNING_MESSAGE);
+        }
+        catch (ClassNotFoundException | NumberFormatException ex) {
+            JOptionPane.showMessageDialog(null, ex.getMessage(), "Внимание", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    public void setStrategy(Strategy strategy) {
+        this.strategy = strategy;
+    }
+
+    public void processData() throws ClassNotFoundException{
+        ans = strategy.execute(list);
+    }
+
+    public class addStudFrame extends JFrame implements ActionListener {
+        protected JButton okey;
+        protected JButton cancel;
+        private JTextArea inputId, inputSurname, inputSub, inputMark;
+
+        addStudFrame(String line) {
+            super(line);
+            setLayout(new GridLayout(5, 2, 10, 10));
+            okey = new JButton("Add");
+            okey.addActionListener(this);
+            cancel = new JButton("Cancel");
+            cancel.addActionListener(this);
+            add(new JLabel("Insert cardID:"));
+            inputId = new JTextArea("");
+            add(inputId);
+            add(new JLabel("Insert surname:"));
+            inputSurname = new JTextArea("");
+            add(inputSurname);
+            add(new JLabel("Insert subject:"));
+            inputSub = new JTextArea("");
+            add(inputSub);
+            add(new JLabel("Insert mark:"));
+            inputMark = new JTextArea("");
+            add(inputMark);
+            add(okey);
+            add(cancel);
+            ((JComponent) getContentPane()).setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        }
+
+        public void actionPerformed(ActionEvent e) {
+            try {
+                if (e.getSource() == okey) {
+                    boolean b1 = inputId.getText().isEmpty();
+                    boolean b2 = inputId.getText().isEmpty();
+                    boolean b3 = inputId.getText().isEmpty();
+                    boolean b4 = inputId.getText().isEmpty();
+                    if (b1 || b2 || b3 || b4)
+                        throw new ClassNotFoundException("Некоторые поля пустые");
+                    int cardId = Integer.parseInt(inputId.getText());
+                    String sur = inputSurname.getText();
+                    String sub = inputSub.getText();
+                    int mark = Integer.parseInt(inputMark.getText());
+                    list.add(new Result(cardId, sur, sub, mark));
+                    outputRead.setText("");
+                    StringBuffer sb = new StringBuffer();
+                    for (Result item : list)
+                        sb.append(item.toString());
+                    outputRead.setText(sb.toString());
+                    this.dispose();
+                } else if(e.getSource() == cancel){
+                    this.dispose();
+                }
+            }
+            catch(ClassNotFoundException ex){
+                JOptionPane.showMessageDialog(null, ex.getMessage(), "Внимание", JOptionPane.WARNING_MESSAGE);
+            }
+            catch(NumberFormatException ex){
+                JOptionPane.showMessageDialog(null, "Введены не числа", "Внимание", JOptionPane.WARNING_MESSAGE);
+            }
+        }
+    }
+
+}

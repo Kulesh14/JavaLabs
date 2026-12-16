@@ -1,0 +1,25 @@
+<students>
+    <student id="1234567">
+       <surname>Криштофик</surname>
+        <subject>ОБЖ</subject>
+        <mark>10</mark>
+    </student>
+
+    <student id="1231200">
+        <surname>Свидригайлов</surname>
+        <subject>МатАн</subject>
+        <mark>9</mark>
+    </student>
+
+    <student id="1234123">
+        <surname>Чешич</surname>
+        <subject>ЛинАл</subject>
+        <mark>7</mark>
+    </student>
+
+    <student id="2439">
+        <surname>Бржзозевич</surname>
+        <subject>ОБЖ</subject>
+        <mark>5</mark>
+    </student>
+</students>

@@ -1,0 +1,15 @@
+# IntelliJ IDEA personal settings
+**/.idea/workspace.xml
+**/.idea/tasks.xml
+**/.idea/shelf/
+**/.idea/caches/
+**/.idea/usage.statistics.xml
+*.iws
+
+# Compiled Java files
+out/
+*.class
+
+# System files
+.DS_Store
+Thumbs.db
